@@ -1448,6 +1448,24 @@ fn ambiguous_concat_repeats_preserve_combined_minimum() {
 }
 
 #[test]
+fn repeated_concat_keeps_prefix_minimum_in_every_iteration() {
+    // Each iteration has to start with the mandatory repeat, not only the first.
+    common::assert_no_match(r"^(?:\w+-?\w*)+$", "a--b");
+    common::assert_no_match(r"^(?:a+(?:ba*)?)+$", "abba");
+    common::assert_no_match(r"^(?:a{2,}(?:ba*)?)+$", "aabba");
+    common::assert_no_match(r"^(?:a+b?a*)*$", "abba");
+    common::assert_is_match(r"^(?:\w+-?\w*)+$", "a-b-c");
+    common::assert_is_match(r"^(?:a+(?:ba*)?)+$", "ababaab");
+
+    // Also applies when the pattern uses "fancy" features.
+    common::assert_no_match(r"^(?!x)(?:\w+-?\w*)+$", "a--b");
+    common::assert_is_match(r"^(?!x)(?:\w+-?\w*)+$", "a-b-c");
+
+    // A nullable prefix has no minimum to lose.
+    common::assert_is_match(r"^(?:\w*-?\w*)+$", "a--b");
+}
+
+#[test]
 fn casei_literal_in_hard_pattern() {
     // Lookbehind forces these onto the VM, where casei literals are matched
     // by the native LitCasei instruction. Semantics must equal a delegated

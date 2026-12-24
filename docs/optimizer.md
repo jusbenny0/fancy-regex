@@ -132,6 +132,8 @@ duplicate captures or change which match is tried first.
 
 `check_repeated_concat` / `build_repeated_concat` apply a related factoring for a
 quantified whole group whose body already has the `[prefix, optional-tail]`
-shape. The rewrite is bottom-up and does not depend on whether the pattern is
+shape. The prefix must have `lo == 0`: the factored form keeps it for the first
+iteration only, so `(?:a+(?:ba*)?)+` would lose the `a` that every later
+iteration requires. The rewrite is bottom-up and does not depend on whether the pattern is
 otherwise "fancy", so semantic correctness of the rewritten tree matters for all
 patterns.

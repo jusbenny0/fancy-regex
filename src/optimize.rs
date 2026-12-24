@@ -652,7 +652,11 @@ fn check_repeated_concat(child: &Expr, outer_lo: usize) -> bool {
         return false;
     };
 
-    is_unbounded_repeat(*prefix_lo, *prefix_hi, *prefix_greedy)
+    // Collapsing keeps the prefix for the first iteration only, so a minimum on
+    // it would no longer apply to the later ones: `(?:a+(?:ba*)?)+` must not
+    // match all of "abba".
+    *prefix_lo == 0
+        && is_unbounded_repeat(*prefix_lo, *prefix_hi, *prefix_greedy)
         && is_unbounded_repeat(*right_lo, *right_hi, *right_greedy)
         && prefix_inner.as_ref() == right_inner.as_ref()
 }
@@ -1330,6 +1334,22 @@ mod tests {
         assert_eq!(
             optimized_pattern(r"(?:\s*\w?\s*)*"),
             r"(?:\s*(?:\w{1}\s*)*)?"
+        );
+    }
+
+    #[test]
+    fn ambiguous_concat_repeats_inside_quantifier_keep_prefix_minimum() {
+        assert_eq!(
+            optimized_pattern(r"(?:\s+\w?\s*)+"),
+            r"(?:\s+(?:\w{1}\s*)?)+"
+        );
+        assert_eq!(
+            optimized_pattern(r"(?:\s+\w?\s*)*"),
+            r"(?:\s+(?:\w{1}\s*)?)*"
+        );
+        assert_eq!(
+            optimized_pattern(r"(?:a{2,}(?:ba*)?)+"),
+            r"(?:a{2,}(?:ba*)?)+"
         );
     }
 
