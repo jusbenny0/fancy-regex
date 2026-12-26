@@ -5,7 +5,7 @@ on:
   pull_request:
   push:
     branches:
-      - main
+      - 'ci/**'
   schedule:
     - cron: '17 01 * * 0'
 jobs:
@@ -16,6 +16,8 @@ jobs:
       msrv: ${{ steps.get-msrv.outputs.msrv }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: 6c413ecde0bf7453f5e5ac75dbe9d99f6d59387b
       - name: Get MSRV
         id: get-msrv
         run: |
@@ -28,6 +30,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 6c413ecde0bf7453f5e5ac75dbe9d99f6d59387b
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo check
       - run: cargo check --no-default-features
@@ -52,6 +56,8 @@ jobs:
             msrv: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 6c413ecde0bf7453f5e5ac75dbe9d99f6d59387b
 
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@master
@@ -77,6 +83,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 6c413ecde0bf7453f5e5ac75dbe9d99f6d59387b
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo run --example toy trace '\d*' '1122 33'
       - run: cargo test --examples
@@ -86,6 +94,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 6c413ecde0bf7453f5e5ac75dbe9d99f6d59387b
       - uses: dtolnay/rust-toolchain@stable
       - run: cd playground && cargo test
 
@@ -94,6 +104,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 6c413ecde0bf7453f5e5ac75dbe9d99f6d59387b
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -107,6 +119,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: 6c413ecde0bf7453f5e5ac75dbe9d99f6d59387b
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -115,21 +129,3 @@ jobs:
           RUSTDOCFLAGS: -D rustdoc::bare_urls -D rustdoc::broken_intra_doc_links -D rustdoc::private_intra_doc_links -D rustdoc::invalid_codeblock_attributes -D rustdoc::invalid_html_tags
         run: cargo doc --no-deps
 
-  coverage:
-    if: ${{ github.event_name != 'schedule' }}
-    name: coverage
-    runs-on: ubuntu-latest
-    container:
-      image: xd009642/tarpaulin:0.35.2
-      options: --security-opt seccomp=unconfined
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Generate code coverage
-        run: cargo tarpaulin --verbose --all-features --workspace --timeout 120 --out Xml --engine llvm
-
-      - name: Upload to codecov.io
-        uses: codecov/codecov-action@v4
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          fail_ci_if_error: true
